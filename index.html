@@ -5,7 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#991b1b" />
   <title id="pageTitle">Mebel Cak Mansur - Kusen, Pintu, Jendela & Rangka Kayu</title>
+  <meta name="description" content="Katalog resmi Mebel Cak Mansur (Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan). Sedia kusen pintu, jendela, daun pintu & berbagai rangka kayu pilihan. Pesan langsung via WhatsApp." />
+
+  <!-- Open Graph / Preview Link WhatsApp & Media Sosial -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mebel Cak Mansur" />
+  <meta property="og:url" content="https://moljeh.github.io/cakmansur/" />
+  <meta property="og:title" content="Mebel Cak Mansur - Kusen, Pintu, Jendela & Rangka Kayu" />
+  <meta property="og:description" content="Katalog resmi Mebel Cak Mansur, Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan. Cek model, ukuran & pesan langsung via WA." />
+  <meta property="og:image" content="https://moljeh.github.io/cakmansur/logo.png" />
+  <meta property="og:image:secure_url" content="https://moljeh.github.io/cakmansur/logo.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content="Logo Mebel Cak Mansur Bandang Laok" />
+
+  <!-- Fallback Preview (Twitter / Aplikasi Chat Lain) -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mebel Cak Mansur - Kusen, Pintu, Jendela & Rangka Kayu" />
+  <meta name="twitter:description" content="Katalog resmi Mebel Cak Mansur, Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan. Pesan langsung via WA." />
+  <meta name="twitter:image" content="https://moljeh.github.io/cakmansur/logo.png" />
+
+  <!-- Favicon & Icon Aplikasi (Cukup 1 File: logo.png) -->
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="shortcut icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -32,7 +56,7 @@
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
-        <span id="storeAddress" class="truncate">Lek Kolek, Desa Bandang, Kec. Kokop, Kab. Bangkalan</span>
+        <span id="storeAddress" class="truncate">Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan</span>
       </div>
       <div class="hidden sm:flex items-center gap-5 shrink-0 font-medium">
         <button id="btnOpenHowTo" type="button" class="hover:text-amber-300 transition cursor-pointer">Cara Pesan</button>
@@ -201,13 +225,13 @@
     <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></div>
   </main>
 
-<!-- Footer -->
+  <!-- Footer (Nama Toko mengarah ke Halaman Admin) -->
   <footer class="bg-stone-100 border-t border-stone-200 mt-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-stone-600 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
         <a id="footerStore" href="./admin.html" class="font-bold text-stone-900 hover:text-red-800 transition">Mebel Cak Mansur</a>
         <span class="hidden sm:inline"> • </span>
-        <span class="block sm:inline">Lek Kolek, Desa Bandang, Kec. Kokop, Kab. Bangkalan</span>
+        <span class="block sm:inline">Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan</span>
       </div>
       <span>Pemesanan, ukuran kustom & ongkir langsung via WhatsApp</span>
     </div>
@@ -238,7 +262,6 @@
       </div>
 
       <div class="p-5 sm:p-6 space-y-4">
-        <!-- Galeri Multi-Foto (Swipe & Zoom) -->
         <div class="space-y-2.5">
           <div class="relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
             <div id="modalZoomBox" class="zoom-container aspect-[4/3] flex items-center justify-center select-none">

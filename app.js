@@ -4,7 +4,7 @@ let allProducts = [];
 let storeSettings = {
   nama_toko: 'Mebel Cak Mansur',
   wa_admin: '6285258087242',
-  alamat_toko: 'Lek Kolek, Desa Bandang, Kec. Kokop, Kab. Bangkalan',
+  alamat_toko: 'Lek Kolek, Desa Bandang Laok, Kec. Kokop, Kab. Bangkalan',
   maps_url: ''
 };
 let activeCategory = 'ALL';
@@ -35,6 +35,12 @@ function escapeHtml(str) {
 function buildProductShareUrl(productId) {
   const url = new URL(window.location.href);
   url.searchParams.set('produk', productId);
+  return url.toString();
+}
+
+function getCleanCatalogUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('produk');
   return url.toString();
 }
 
@@ -238,7 +244,14 @@ window.goToModalPhoto = function(idx) {
   renderModalGallery();
 };
 
-function openProductModal(productId) {
+// --- Manajemen Modal & History API (Tombol Back HP) ---
+function hideProductModalUI() {
+  document.getElementById('detailModal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+  selectedProduct = null;
+}
+
+function openProductModal(productId, pushHistory = true) {
   const prod = allProducts.find(p => String(p.id) === String(productId));
   if (!prod) return;
   selectedProduct = prod;
@@ -274,12 +287,66 @@ function openProductModal(productId) {
 
   updateModalWALink();
   document.getElementById('detailModal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+
+  if (pushHistory) {
+    history.pushState({ modal: 'product', id: prod.id }, '', buildProductShareUrl(prod.id));
+  }
 }
 
 function closeProductModal() {
-  document.getElementById('detailModal').classList.add('hidden');
-  selectedProduct = null;
+  if (history.state && history.state.modal === 'product') {
+    history.back();
+  } else {
+    hideProductModalUI();
+    history.replaceState({}, '', getCleanCatalogUrl());
+  }
 }
+
+function hideHowToModalUI() {
+  document.getElementById('howToModal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+
+function openHowToModal() {
+  document.getElementById('howToModal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  history.pushState({ modal: 'howto' }, '');
+}
+
+function closeHowToModal() {
+  if (history.state && history.state.modal === 'howto') {
+    history.back();
+  } else {
+    hideHowToModalUI();
+  }
+}
+
+// Tangkap tombol Back / Forward HP & browser
+window.addEventListener('popstate', (e) => {
+  const detailOpen = !document.getElementById('detailModal').classList.contains('hidden');
+  const howToOpen = !document.getElementById('howToModal').classList.contains('hidden');
+
+  if (detailOpen && (!e.state || e.state.modal !== 'product')) {
+    hideProductModalUI();
+  }
+  if (howToOpen && (!e.state || e.state.modal !== 'howto')) {
+    hideHowToModalUI();
+  }
+  if (e.state && e.state.modal === 'product' && e.state.id && !detailOpen) {
+    openProductModal(e.state.id, false);
+  }
+});
+
+// Tutup modal dengan tombol Esc di desktop
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!document.getElementById('detailModal').classList.contains('hidden')) {
+    closeProductModal();
+  } else if (!document.getElementById('howToModal').classList.contains('hidden')) {
+    closeHowToModal();
+  }
+});
 
 async function loadCatalogData() {
   const skeletonEl = document.getElementById('skeletonGrid');
@@ -306,7 +373,9 @@ async function loadCatalogData() {
     const params = new URLSearchParams(window.location.search);
     const targetId = params.get('produk');
     if (targetId) {
-      openProductModal(targetId);
+      // Simpan base state katalog dulu agar tombol Back HP menutup modal, bukan keluar aplikasi
+      history.replaceState({ modal: null }, '', getCleanCatalogUrl());
+      openProductModal(targetId, true);
     }
   } catch (err) {
     skeletonEl.classList.add('hidden');
@@ -395,14 +464,10 @@ document.getElementById('btnCopyLink').addEventListener('click', () => {
 });
 
 // Modal Cara Pesan
-document.getElementById('btnOpenHowTo').addEventListener('click', () => {
-  document.getElementById('howToModal').classList.remove('hidden');
-});
-document.getElementById('closeHowToBtn').addEventListener('click', () => {
-  document.getElementById('howToModal').classList.add('hidden');
-});
+document.getElementById('btnOpenHowTo').addEventListener('click', openHowToModal);
+document.getElementById('closeHowToBtn').addEventListener('click', closeHowToModal);
 document.getElementById('howToModal').addEventListener('click', (e) => {
-  if (e.target.id === 'howToModal') document.getElementById('howToModal').classList.add('hidden');
+  if (e.target.id === 'howToModal') closeHowToModal();
 });
 
 // PWA Service Worker & Install Banner
