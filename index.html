@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#991b1b" />
+  <title id="pageTitle">Mebel Cak Mansur - Kusen, Pintu, Jendela & Rangka Kayu</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="bg-white text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Banner Install PWA -->
+  <div id="installBanner" class="hidden bg-stone-900 text-amber-50 px-4 py-2 text-xs sm:text-sm border-b border-stone-800">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <span class="truncate">Pasang katalog <strong>Mebel Cak Mansur</strong> ke layar utama HP.</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInstallApp" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold px-3 py-1 rounded-md transition cursor-pointer">
+          Install
+        </button>
+        <button id="btnDismissInstall" aria-label="Tutup banner" class="text-stone-400 hover:text-white px-1.5 py-1 cursor-pointer">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-red-800 text-white text-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span id="storeAddress" class="truncate">Lek Kolek, Desa Bandang, Kec. Kokop, Kab. Bangkalan</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-5 shrink-0 font-medium">
+        <button id="btnOpenHowTo" type="button" class="hover:text-amber-300 transition cursor-pointer">Cara Pesan</button>
+        <a id="mapsLinkTop" href="https://maps.google.com" target="_blank" rel="noopener" class="hover:text-amber-300 transition">Lokasi Bengkel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header Putih (Tanpa Menu Admin) -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 md:gap-6">
+      <a href="./index.html" class="shrink-0 group">
+        <div id="storeName" class="text-xl sm:text-2xl font-black tracking-tight text-red-800 leading-none uppercase">
+          MEBEL CAK MANSUR
+        </div>
+        <div class="text-[10px] sm:text-[11px] font-bold tracking-wider text-stone-600 uppercase mt-1">
+          Kusen, Pintu, Jendela & Rangka Kayu
+        </div>
+      </a>
+
+      <div class="order-3 md:order-2 w-full md:flex-1 max-w-xl">
+        <div class="relative">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari produk kusen, pintu, ukuran (80x200), atau jenis kayu..."
+            class="w-full pl-4 pr-11 py-2.5 text-sm bg-white border border-stone-300 rounded-full focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700 transition placeholder:italic placeholder:text-stone-400"
+          />
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="order-2 md:order-3 flex items-center gap-4 sm:gap-5 shrink-0 text-stone-700">
+        <a id="mapsLink" href="https://maps.google.com" target="_blank" rel="noopener" class="flex flex-col items-center gap-0.5 hover:text-red-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span class="text-[10px] font-semibold uppercase tracking-wide">Lokasi</span>
+        </a>
+
+        <a id="headerWaLink" href="https://wa.me/6285258087242" target="_blank" rel="noopener" class="flex flex-col items-center gap-0.5 hover:text-emerald-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          <span class="text-[10px] font-semibold uppercase tracking-wide">Chat WA</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bar Navigasi Kategori -->
+    <div class="bg-white border-t border-stone-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div id="categoryTabs" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2">
+          <button
+            data-cat="ALL"
+            class="cat-btn active shrink-0 flex items-center gap-2 px-4 py-2 text-xs font-extrabold uppercase tracking-wide rounded bg-amber-400 text-stone-950 hover:bg-amber-300 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            <span>Semua Kategori</span>
+          </button>
+
+          <button data-cat="Kusen Pintu" class="cat-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 hover:text-red-800 rounded transition cursor-pointer">
+            Kusen Pintu
+          </button>
+          <button data-cat="Kusen Jendela" class="cat-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 hover:text-red-800 rounded transition cursor-pointer">
+            Kusen Jendela
+          </button>
+          <button data-cat="Daun Pintu & Jendela" class="cat-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 hover:text-red-800 rounded transition cursor-pointer">
+            Daun Pintu & Jendela
+          </button>
+          <button data-cat="Rangka Kayu" class="cat-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 hover:text-red-800 rounded transition cursor-pointer">
+            Rangka Kayu
+          </button>
+        </div>
+
+        <div class="hidden md:block shrink-0 py-1.5">
+          <select
+            id="woodFilter"
+            class="px-3 py-1.5 text-xs font-medium bg-stone-50 border border-stone-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-700 cursor-pointer"
+          >
+            <option value="ALL">Semua Jenis Kayu</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Utama -->
+  <section class="bg-white pt-5 sm:pt-7 pb-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div id="bannerWrapper" class="rounded-xl overflow-hidden shadow-md border border-stone-200 bg-stone-950">
+        <img
+          id="headerBannerImg"
+          src="./banner-kayu.jpg"
+          alt="Banner Mebel Cak Mansur"
+          onerror="document.getElementById('bannerWrapper').style.display='none'"
+          class="w-full h-auto block object-cover"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Konten Utama: #KategoriProduk & Katalog -->
+  <main id="katalog" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-stone-200">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">#KategoriProduk</h2>
+        <p id="resultCounter" class="text-xs text-stone-500 mt-0.5">Memuat daftar produk...</p>
+      </div>
+
+      <div class="md:hidden">
+        <select
+          id="woodFilterMobile"
+          class="w-full px-3 py-2 text-xs font-medium bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+        >
+          <option value="ALL">Semua Jenis Kayu</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Skeleton saat memuat -->
+    <div id="skeletonGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+      <div class="skeleton-card bg-white rounded-xl border border-stone-200 overflow-hidden">
+        <div class="aspect-[4/3] bg-stone-200"></div>
+        <div class="p-3.5 space-y-2">
+          <div class="h-3 w-16 bg-stone-200 rounded"></div>
+          <div class="h-4 w-3/4 bg-stone-200 rounded"></div>
+          <div class="h-4 w-1/2 bg-stone-200 rounded"></div>
+        </div>
+      </div>
+      <div class="skeleton-card bg-white rounded-xl border border-stone-200 overflow-hidden">
+        <div class="aspect-[4/3] bg-stone-200"></div>
+        <div class="p-3.5 space-y-2">
+          <div class="h-3 w-16 bg-stone-200 rounded"></div>
+          <div class="h-4 w-3/4 bg-stone-200 rounded"></div>
+          <div class="h-4 w-1/2 bg-stone-200 rounded"></div>
+        </div>
+      </div>
+      <div class="skeleton-card bg-white rounded-xl border border-stone-200 overflow-hidden hidden sm:block">
+        <div class="aspect-[4/3] bg-stone-200"></div>
+        <div class="p-3.5 space-y-2">
+          <div class="h-3 w-16 bg-stone-200 rounded"></div>
+          <div class="h-4 w-3/4 bg-stone-200 rounded"></div>
+          <div class="h-4 w-1/2 bg-stone-200 rounded"></div>
+        </div>
+      </div>
+      <div class="skeleton-card bg-white rounded-xl border border-stone-200 overflow-hidden hidden lg:block">
+        <div class="aspect-[4/3] bg-stone-200"></div>
+        <div class="p-3.5 space-y-2">
+          <div class="h-3 w-16 bg-stone-200 rounded"></div>
+          <div class="h-4 w-3/4 bg-stone-200 rounded"></div>
+          <div class="h-4 w-1/2 bg-stone-200 rounded"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusMessage" class="hidden text-center py-14 px-4 bg-stone-50 rounded-xl border border-stone-200 text-sm text-stone-500"></div>
+
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></div>
+  </main>
+
+<!-- Footer -->
+  <footer class="bg-stone-100 border-t border-stone-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-stone-600 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div>
+        <a id="footerStore" href="./admin.html" class="font-bold text-stone-900 hover:text-red-800 transition">Mebel Cak Mansur</a>
+        <span class="hidden sm:inline"> • </span>
+        <span class="block sm:inline">Lek Kolek, Desa Bandang, Kec. Kokop, Kab. Bangkalan</span>
+      </div>
+      <span>Pemesanan, ukuran kustom & ongkir langsung via WhatsApp</span>
+    </div>
+  </footer>
+
+  <!-- Tombol WhatsApp Melayang -->
+  <a
+    id="floatingWaBtn"
+    href="https://wa.me/6285258087242"
+    target="_blank"
+    rel="noopener"
+    aria-label="Hubungi WhatsApp Admin"
+    class="fixed bottom-5 right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition transform hover:scale-105"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.96.56 3.79 1.54 5.33L2 22l4.8-1.5A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2Zm5.82 14.12c-.25.7-1.44 1.34-2 1.42-.51.08-1.17.11-1.89-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.25.61.86 2.11.94 2.26.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.18 1.43Z"/>
+    </svg>
+  </a>
+
+  <!-- Modal Detail Produk & Galeri Geser -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-stone-100 px-5 py-3.5 flex items-center justify-between z-10">
+        <span id="modalCode" class="text-xs font-mono px-2.5 py-1 rounded-md bg-stone-100 text-stone-600">KODE</span>
+        <button id="closeModalBtn" aria-label="Tutup detail" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 font-bold transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <!-- Galeri Multi-Foto (Swipe & Zoom) -->
+        <div class="space-y-2.5">
+          <div class="relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+            <div id="modalZoomBox" class="zoom-container aspect-[4/3] flex items-center justify-center select-none">
+              <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
+            </div>
+
+            <button id="btnPrevPhoto" type="button" aria-label="Foto sebelumnya" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white font-bold flex items-center justify-center shadow transition cursor-pointer">
+              ‹
+            </button>
+            <button id="btnNextPhoto" type="button" aria-label="Foto berikutnya" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white font-bold flex items-center justify-center shadow transition cursor-pointer">
+              ›
+            </button>
+
+            <span id="modalPhotoCounter" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-stone-900/75 text-white text-[11px] font-bold">
+              1 / 1
+            </span>
+          </div>
+
+          <div id="modalThumbStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <p class="text-[11px] text-stone-400 text-center">Geser gambar ke kiri/kanan untuk melihat foto lain • Klik gambar untuk zoom</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modalCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950"></span>
+          <span id="modalWood" class="px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700"></span>
+          <span id="modalStock" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"></span>
+        </div>
+
+        <div class="border-b border-stone-100 pb-3.5">
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-stone-900 leading-snug"></h2>
+          <p id="modalPrice" class="text-xl font-extrabold text-red-800 mt-1.5"></p>
+        </div>
+
+        <div class="bg-stone-50 rounded-xl p-4 border border-stone-200 text-sm space-y-2">
+          <div class="flex flex-col sm:flex-row sm:gap-2">
+            <span class="font-semibold text-stone-700 shrink-0">Ukuran / Dimensi:</span>
+            <span id="modalSize" class="text-stone-800"></span>
+          </div>
+          <div>
+            <div class="font-semibold text-stone-700 mb-1">Detail & Keterangan:</div>
+            <p id="modalDesc" class="text-stone-600 whitespace-pre-line leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div>
+          <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1.5">
+            Catatan / Jumlah Pesanan (Opsional)
+          </label>
+          <textarea
+            id="buyerNote"
+            rows="2"
+            placeholder="Contoh: Pesan 2 unit, ukuran 80x200 cm, kirim ke Kecamatan X..."
+            class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-700"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button id="btnCopyLink" type="button" class="sm:w-2/5 py-3 px-4 rounded-xl border border-stone-300 bg-white text-stone-700 font-semibold text-sm hover:bg-stone-50 transition cursor-pointer">
+            Salin Link Produk
+          </button>
+          <a id="btnCheckoutWA" href="#" target="_blank" rel="noopener" class="sm:w-3/5 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center transition shadow-sm">
+            CO via WhatsApp Admin
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cara Pesan -->
+  <div id="howToModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-stone-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="font-bold text-stone-900">Cara Pemesanan</h3>
+        <button id="closeHowToBtn" class="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <ol class="list-decimal list-inside text-sm text-stone-600 space-y-2">
+        <li>Pilih produk kusen, pintu, jendela, atau rangka kayu yang diinginkan.</li>
+        <li>Periksa ukuran, jenis kayu, dan keterangan detail pada halaman produk.</li>
+        <li>Isi catatan jumlah atau ukuran kustom (jika ada), lalu klik <strong>CO via WhatsApp Admin</strong>.</li>
+        <li>Konfirmasi ketersediaan stok, jadwal pengerjaan, dan pengiriman langsung bersama admin.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

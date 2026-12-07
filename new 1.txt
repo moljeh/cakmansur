@@ -1,0 +1,279 @@
+// GANTI URL INI dengan Web App URL hasil deploy Google Apps Script Anda
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec';
+
+let allProducts = [];
+let storeSettings = {
+  nama_toko: 'Katalog Mebel & Rangka Kayu',
+  wa_admin: '6281234567890',
+  alamat_toko: 'Kusen pintu, jendela, daun pintu & berbagai rangka kayu',
+  maps_url: ''
+};
+let activeCategory = 'ALL';
+let activeWood = 'ALL';
+let searchQuery = '';
+let selectedProduct = null;
+let deferredPrompt = null;
+
+function formatRupiah(num) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0
+  }).format(Number(num || 0));
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildProductShareUrl(productId) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('produk', productId);
+  return url.toString();
+}
+
+function buildWhatsAppUrl(product, note) {
+  const cleanPhone = String(storeSettings.wa_admin || '6281234567890').replace(/\D/g, '');
+  const shareUrl = buildProductShareUrl(product.id);
+  const priceText = `${formatRupiah(product.harga)} / ${product.satuan || 'unit'}`;
+
+  const lines = [
+    `Halo Admin *${storeSettings.nama_toko || 'Toko Kayu'}*, saya ingin memesan produk berikut:`,
+    ``,
+    `• *Produk:* ${product.nama}`,
+    `• *Kategori:* ${product.kategori}`,
+    `• *Jenis Kayu:* ${product.jenis_kayu}`,
+    `• *Ukuran:* ${product.ukuran || '-'}`,
+    `• *Harga:* ${priceText}`,
+    `• *Status:* ${product.status_stok}`,
+    note ? `• *Catatan/Jumlah:* ${note}` : null,
+    `• *Link Produk:* ${shareUrl}`,
+    ``,
+    `Mohon info ketersediaan dan ongkirnya. Terima kasih.`
+  ].filter(Boolean);
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+function applyStoreSettings() {
+  if (storeSettings.nama_toko) {
+    document.getElementById('pageTitle').textContent = storeSettings.nama_toko;
+    document.getElementById('storeName').textContent = storeSettings.nama_toko;
+    document.getElementById('footerStore').textContent = storeSettings.nama_toko;
+  }
+  if (storeSettings.alamat_toko) {
+    document.getElementById('storeAddress').textContent = storeSettings.alamat_toko;
+  }
+  const mapsEl = document.getElementById('mapsLink');
+  if (storeSettings.maps_url) {
+    mapsEl.href = storeSettings.maps_url;
+    mapsEl.classList.remove('hidden');
+    mapsEl.classList.add('inline-flex');
+  }
+}
+
+function populateWoodFilter() {
+  const select = document.getElementById('woodFilter');
+  const woods = [...new Set(allProducts.map(p => (p.jenis_kayu || '').trim()).filter(Boolean))];
+  select.innerHTML = '<option value="ALL">Semua Jenis Kayu</option>';
+  woods.forEach(w => {
+    const opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = `Kayu: ${w}`;
+    select.appendChild(opt);
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const statusEl = document.getElementById('statusMessage');
+
+  const filtered = allProducts.filter(p => {
+    const matchCat = activeCategory === 'ALL' || p.kategori === activeCategory;
+    const matchWood = activeWood === 'ALL' || p.jenis_kayu === activeWood;
+    const q = searchQuery.toLowerCase().trim();
+    const matchSearch = !q ||
+      (p.nama || '').toLowerCase().includes(q) ||
+      (p.jenis_kayu || '').toLowerCase().includes(q) ||
+      (p.ukuran || '').toLowerCase().includes(q) ||
+      (p.deskripsi || '').toLowerCase().includes(q);
+    return matchCat && matchWood && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    statusEl.textContent = 'Tidak ada produk yang cocok dengan filter saat ini.';
+    statusEl.classList.remove('hidden');
+    return;
+  }
+
+  statusEl.classList.add('hidden');
+  grid.innerHTML = filtered.map(p => {
+    const imgSrc = p.foto_url || 'https://placehold.co/600x450/f1f5f9/64748b?text=Foto+Produk+Kayu';
+    return `
+      <article
+        onclick="openProductModal('${escapeHtml(p.id)}')"
+        class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col"
+      >
+        <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.nama)}" loading="lazy" class="w-full h-full object-cover" />
+          <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/95 text-amber-950 shadow-sm">
+            ${escapeHtml(p.kategori)}
+          </span>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="text-xs font-medium text-amber-800 mb-0.5">${escapeHtml(p.jenis_kayu)}</div>
+            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2">${escapeHtml(p.nama)}</h3>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-1">${escapeHtml(p.ukuran || 'Ukuran standar / kustom')}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-baseline justify-between gap-2">
+            <div class="font-extrabold text-amber-900 text-base">
+              ${formatRupiah(p.harga)}
+              <span class="text-xs font-normal text-slate-500">/ ${escapeHtml(p.satuan || 'unit')}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-700">${escapeHtml(p.status_stok)}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function updateModalWALink() {
+  if (!selectedProduct) return;
+  const note = document.getElementById('buyerNote').value.trim();
+  document.getElementById('btnCheckoutWA').href = buildWhatsAppUrl(selectedProduct, note);
+}
+
+function openProductModal(productId) {
+  const prod = allProducts.find(p => String(p.id) === String(productId));
+  if (!prod) return;
+  selectedProduct = prod;
+
+  document.getElementById('modalCode').textContent = `ID: ${prod.id}`;
+  document.getElementById('modalImg').src = prod.foto_url || 'https://placehold.co/800x600/f1f5f9/64748b?text=Foto+Produk+Kayu';
+  document.getElementById('modalImg').alt = prod.nama;
+  document.getElementById('modalZoomBox').classList.remove('is-zoomed');
+
+  document.getElementById('modalCategory').textContent = prod.kategori || 'Produk Kayu';
+  document.getElementById('modalWood').textContent = `Kayu: ${prod.jenis_kayu || '-'}`;
+  document.getElementById('modalStock').textContent = prod.status_stok || 'Tersedia';
+  document.getElementById('modalTitle').textContent = prod.nama;
+  document.getElementById('modalPrice').textContent = `${formatRupiah(prod.harga)} / ${prod.satuan || 'unit'}`;
+  document.getElementById('modalSize').textContent = prod.ukuran || 'Hubungi admin untuk detail ukuran';
+  document.getElementById('modalDesc').textContent = prod.deskripsi || 'Tidak ada keterangan tambahan.';
+  document.getElementById('buyerNote').value = '';
+
+  updateModalWALink();
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+
+function closeProductModal() {
+  document.getElementById('detailModal').classList.add('hidden');
+  selectedProduct = null;
+}
+
+async function loadCatalogData() {
+  const statusEl = document.getElementById('statusMessage');
+  try {
+    const res = await fetch(`${GAS_WEB_APP_URL}?action=getData`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Gagal memuat data');
+
+    allProducts = data.products || [];
+    if (data.settings) {
+      storeSettings = { ...storeSettings, ...data.settings };
+      applyStoreSettings();
+    }
+
+    populateWoodFilter();
+    renderProducts();
+
+    // Jika dibuka lewat link langsung ?produk=ID
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('produk');
+    if (targetId) {
+      openProductModal(targetId);
+    }
+  } catch (err) {
+    statusEl.textContent = 'Gagal memuat katalog. Periksa koneksi atau URL Google Apps Script.';
+  }
+}
+
+// Event Listeners
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderProducts();
+});
+
+document.getElementById('woodFilter').addEventListener('change', (e) => {
+  activeWood = e.target.value;
+  renderProducts();
+});
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      b.classList.remove('active', 'bg-amber-900', 'text-white', 'font-semibold');
+      b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-700', 'font-medium');
+    });
+    btn.classList.add('active', 'bg-amber-900', 'text-white', 'font-semibold');
+    btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700', 'font-medium');
+
+    activeCategory = btn.getAttribute('data-cat');
+    renderProducts();
+  });
+});
+
+document.getElementById('closeModalBtn').addEventListener('click', closeProductModal);
+document.getElementById('detailModal').addEventListener('click', (e) => {
+  if (e.target.id === 'detailModal') closeProductModal();
+});
+
+document.getElementById('modalZoomBox').addEventListener('click', function () {
+  this.classList.toggle('is-zoomed');
+});
+
+document.getElementById('buyerNote').addEventListener('input', updateModalWALink);
+
+document.getElementById('btnCopyLink').addEventListener('click', () => {
+  if (!selectedProduct) return;
+  const link = buildProductShareUrl(selectedProduct.id);
+  navigator.clipboard?.writeText(link);
+  const btn = document.getElementById('btnCopyLink');
+  const orig = btn.textContent;
+  btn.textContent = 'Link Tersalin!';
+  setTimeout(() => { btn.textContent = orig; }, 1800);
+});
+
+// PWA Service Worker & Install Banner
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.remove('hidden');
+});
+
+document.getElementById('btnInstallApp').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.add('hidden');
+});
+
+document.getElementById('btnDismissInstall').addEventListener('click', () => {
+  document.getElementById('installBanner').classList.add('hidden');
+});
+
+loadCatalogData();
